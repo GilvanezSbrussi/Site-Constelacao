@@ -10,6 +10,8 @@ const { decryptSmtpPassword } = require('./services/smtp-secrets');
 const config = {
   port: Number(process.env.PORT || 3000),
   jwtSecret: process.env.JWT_SECRET,
+  appUrl: process.env.APP_URL || `http://localhost:${Number(process.env.PORT || 3000)}`,
+  isProduction: process.env.NODE_ENV === 'production',
   setupToken: process.env.ADMIN_SETUP_TOKEN,
   corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173')
     .split(',')

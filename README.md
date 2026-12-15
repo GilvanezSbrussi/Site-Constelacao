@@ -34,6 +34,10 @@ No PowerShell do Windows, use `npm.cmd` caso a politica de execucao bloqueie `np
 
 O painel permite gerenciar cursos, eventos, instrutores, inscricoes, contatos, configuracoes gerais e usuarios administrativos. Cursos, eventos e instrutores inativos sao preservados no banco. Cursos podem ser associados a varios instrutores ativos.
 
+**Esqueci minha senha.** A tela de login do painel tem o link "Esqueci minha senha". Ao informar o e-mail da conta, o sistema enfileira um e-mail com um link de redefinicao valido por 60 minutos e de uso unico (so o hash do token fica no banco; um novo pedido invalida os anteriores). A resposta e sempre a mesma exista ou nao a conta, e ha limite de pedidos por IP e um intervalo de 1 minuto por conta. O e-mail sai pela fila e pelo SMTP configurados em **Configuracoes**; sem SMTP ativo, em ambiente local (`NODE_ENV` diferente de `production`) o link tambem e impresso no terminal do servidor. O link usa `APP_URL` como endereco base (padrao `http://localhost:PORT`); defina `APP_URL` com o endereco publico ao publicar. A migration `012_password_reset_tokens.sql` cria a tabela e deve ser aplicada com `npm run db:migrate`. Endpoints: `POST /api/v1/auth/forgot-password` e `POST /api/v1/auth/reset-password`.
+
+Se nao for possivel receber o e-mail, `node backend/src/database/reset-admin.js` diagnostica o acesso (banco, tabelas e usuarios) e, com `EMAIL NOVA_SENHA`, redefine a senha direto no banco.
+
 Os perfis `admin`, `editor` e `attendant` usam permissoes verificadas pela API. Somente administradores alteram configuracoes e usuarios; editores podem gerenciar cursos, eventos e instrutores; atendentes podem acompanhar inscricoes e contatos. O painel protege a ultima conta de administrador contra desativacao.
 
 Administradores e editores com permissao de conteudo podem enviar imagens JPEG, PNG e WebP pelo painel (ate 8 MB por arquivo). Os uploads sao gravados em `UPLOAD_DIR` e disponibilizados em `/uploads/`; configure esse diretorio em armazenamento persistente ao publicar a aplicacao.

@@ -62,6 +62,8 @@ button { cursor: pointer; }
 .access-feedback.is-error { color: var(--danger); }
 .access-feedback.is-success { color: var(--success); }
 .setup-toggle { margin-top: 20px; padding: 0; border: 0; color: var(--coral); background: transparent; font-size: 11px; font-weight: 750; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.access-links { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 20px; }
+.access-links .setup-toggle { margin-top: 0; }
 .setup-description { margin: -13px 0 21px; color: var(--muted); font-size: 11px; line-height: 1.6; }
 
 .admin-topbar { position: sticky; top: 0; z-index: 10; display: flex; height: 68px; align-items: center; justify-content: space-between; padding-inline: 28px; border-bottom: 1px solid var(--line); background: var(--surface); }

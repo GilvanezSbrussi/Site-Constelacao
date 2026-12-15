@@ -78,6 +78,8 @@ function setNotice(message, isError = false) {
 function setAccessView(viewName) {
   document.querySelector('[data-login-view]').hidden = viewName !== 'login';
   document.querySelector('[data-setup-view]').hidden = viewName !== 'setup';
+  document.querySelector('[data-forgot-view]').hidden = viewName !== 'forgot';
+  document.querySelector('[data-reset-view]').hidden = viewName !== 'reset';
 }
 
 function setHeading(title, subtitle, action) {
@@ -1821,14 +1823,76 @@ document.querySelector('[data-setup-form]').addEventListener('submit', async (ev
 });
 
 document.querySelector('[data-show-setup]').addEventListener('click', () => setAccessView('setup'));
-document.querySelector('[data-show-login]').addEventListener('click', () => setAccessView('login'));
+document.querySelector('[data-show-forgot]').addEventListener('click', () => setAccessView('forgot'));
+document.querySelectorAll('[data-show-login]').forEach((button) => {
+  button.addEventListener('click', () => setAccessView('login'));
+});
+
+document.querySelector('[data-forgot-form]').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const feedback = document.querySelector('[data-forgot-feedback]');
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  showFeedback(feedback, 'Enviando...');
+  try {
+    const result = await api('/auth/forgot-password', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+    showFeedback(feedback, result.message);
+  } catch (error) {
+    showFeedback(feedback, error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+let passwordResetToken = null;
+function openPasswordResetFromHash() {
+  const resetMatch = window.location.hash.match(/^#reset=([A-Za-z0-9_-]{20,200})$/);
+  if (!resetMatch) return;
+  passwordResetToken = resetMatch[1];
+  // Remove o token da barra de enderecos para nao ficar no historico do navegador.
+  window.history.replaceState(null, '', window.location.pathname);
+  showAccessScreen();
+  setAccessView('reset');
+}
+openPasswordResetFromHash();
+// Cobre o caso de colar o link na mesma aba em que /admin/ ja esta aberto (so o "#" muda, sem recarregar).
+window.addEventListener('hashchange', openPasswordResetFromHash);
+
+document.querySelector('[data-reset-form]').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const feedback = document.querySelector('[data-reset-feedback]');
+  const button = form.querySelector('button[type="submit"]');
+  const { password, confirmPassword } = Object.fromEntries(new FormData(form));
+  if (password !== confirmPassword) {
+    showFeedback(feedback, 'As senhas não coincidem.', true);
+    return;
+  }
+  button.disabled = true;
+  showFeedback(feedback, 'Salvando...');
+  try {
+    const result = await api('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token: passwordResetToken, password }) });
+    passwordResetToken = null;
+    form.reset();
+    showFeedback(feedback, '');
+    setAccessView('login');
+    showFeedback(document.querySelector('[data-login-feedback]'), result.message);
+  } catch (error) {
+    showFeedback(feedback, error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
 document.querySelector('[data-logout]').addEventListener('click', () => {
   sessionStorage.removeItem(tokenKey);
   showAccessScreen();
 });
 
 async function restoreSession() {
-  if (!sessionStorage.getItem(tokenKey)) return;
+  if (passwordResetToken || !sessionStorage.getItem(tokenKey)) return;
   try {
     const result = await api('/auth/me');
     await showAdminShell(result.user);

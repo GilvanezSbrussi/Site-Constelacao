@@ -32,7 +32,32 @@
             <button class="admin-button button-primary" type="submit">Entrar <span aria-hidden="true">↗</span></button>
             <p class="access-feedback" data-login-feedback role="status" aria-live="polite"></p>
           </form>
-          <button class="setup-toggle" type="button" data-show-setup>Primeiro acesso? Criar administrador</button>
+          <div class="access-links">
+            <button class="setup-toggle" type="button" data-show-forgot>Esqueci minha senha</button>
+            <button class="setup-toggle" type="button" data-show-setup>Primeiro acesso? Criar administrador</button>
+          </div>
+        </div>
+        <div class="access-form-wrap" data-forgot-view hidden>
+          <p class="eyebrow">Recuperar acesso</p>
+          <h2>Esqueci minha senha</h2>
+          <p class="setup-description">Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha, válido por 1 hora.</p>
+          <form data-forgot-form>
+            <label>E-mail<input type="email" name="email" autocomplete="username" required maxlength="254" /></label>
+            <button class="admin-button button-primary" type="submit">Enviar link de redefinição</button>
+            <p class="access-feedback" data-forgot-feedback role="status" aria-live="polite"></p>
+          </form>
+          <button class="setup-toggle" type="button" data-show-login>Voltar ao login</button>
+        </div>
+        <div class="access-form-wrap" data-reset-view hidden>
+          <p class="eyebrow">Recuperar acesso</p>
+          <h2>Criar nova senha</h2>
+          <form data-reset-form>
+            <label>Nova senha (mínimo de 12 caracteres)<input type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="128" /></label>
+            <label>Confirmar nova senha<input type="password" name="confirmPassword" autocomplete="new-password" required minlength="12" maxlength="128" /></label>
+            <button class="admin-button button-primary" type="submit">Salvar nova senha</button>
+            <p class="access-feedback" data-reset-feedback role="status" aria-live="polite"></p>
+          </form>
+          <button class="setup-toggle" type="button" data-show-login>Voltar ao login</button>
         </div>
         <div class="access-form-wrap" data-setup-view hidden>
           <p class="eyebrow">Configuração inicial</p>
